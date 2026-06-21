@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>지구과학 II 케플러 궤도 시뮬레이터</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <section class="simulator" aria-label="만유인력과 케플러 법칙 시뮬레이터">
+        <div class="stage">
+          <canvas id="orbitCanvas" aria-label="행성 궤도 시뮬레이션"></canvas>
+          <div class="hud" aria-live="polite">
+            <span id="periodReadout">공전 진행: 0.00 rev</span>
+            <span id="areaReadout">면적 편차: 0.00%</span>
+            <span id="energyReadout">에너지 오차: 0.00%</span>
+          </div>
+        </div>
+
+        <aside class="controls" aria-label="시뮬레이션 변수">
+          <header>
+            <p class="eyebrow">Earth Science II Numerical Orbit Lab</p>
+            <h1>만유인력과 오일러 방법으로 보는 케플러 법칙</h1>
+          </header>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="dt">시간 간격 dt</label>
+              <output id="dtValue" for="dt">0.020</output>
+            </div>
+            <input id="dt" type="range" min="0.002" max="0.120" step="0.001" value="0.020" />
+            <div class="scale-row">
+              <span>정밀</span>
+              <span>오차 누적 변수</span>
+              <span>불안정</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="radius">초기 거리 r</label>
+              <output id="radiusValue" for="radius">1.00 AU</output>
+            </div>
+            <input id="radius" type="range" min="0.70" max="1.55" step="0.01" value="1.00" />
+            <div class="scale-row">
+              <span>근일점 쪽</span>
+              <span>F = GMm/r^2</span>
+              <span>원일점 쪽</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <label for="speed">초기 접선 속도</label>
+              <output id="speedValue" for="speed">0.90 v_c</output>
+            </div>
+            <input id="speed" type="range" min="0.62" max="1.28" step="0.01" value="0.90" />
+            <div class="scale-row">
+              <span>수축/낙하</span>
+              <span>타원 조건</span>
+              <span>탈출 경향</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="group-title">수치 해석 방법</span>
+            <div class="segmented" role="group" aria-label="적분 방법">
+              <button id="eulerButton" type="button" class="active">Euler</button>
+              <button id="rk4Button" type="button">RK4 비교</button>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button id="resetButton" type="button">초기화</button>
+            <button id="pauseButton" type="button" class="secondary">일시정지</button>
+          </div>
+
+          <dl class="metric-list">
+            <div>
+              <dt>현재 거리 r</dt>
+              <dd id="distanceMetric">1.000 AU</dd>
+            </div>
+            <div>
+              <dt>현재 속도 v</dt>
+              <dd id="velocityMetric">0.000 AU/yr</dd>
+            </div>
+            <div>
+              <dt>면적 속도 dA/dt</dt>
+              <dd id="areaMetric">0.000 AU^2/yr</dd>
+            </div>
+            <div>
+              <dt>궤도 안정성</dt>
+              <dd id="stabilityMetric">관측 중</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="report-grid" aria-label="보고서 검증 자료">
+        <article>
+          <h2>검증 흐름</h2>
+          <ol class="flow-list">
+            <li>초기 위치와 속도를 정하고 항성을 원점에 둔다.</li>
+            <li>거리 r로부터 a = -GM r / |r|^3 형태의 중력 가속도를 계산한다.</li>
+            <li>오일러 방법으로 속도와 위치를 dt마다 갱신한다.</li>
+            <li>같은 시간 간격마다 행성이 휩쓴 삼각형 면적을 기록한다.</li>
+            <li>면적 편차와 에너지 오차가 dt에 따라 어떻게 변하는지 비교한다.</li>
+          </ol>
+        </article>
+
+        <article>
+          <h2>변수 매핑</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>물리량</th>
+                <th>프로그램 변수</th>
+                <th>확인 포인트</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>만유인력</td>
+                <td>acceleration</td>
+                <td>항성에 가까울수록 가속도가 커져 근일점에서 빨라진다.</td>
+              </tr>
+              <tr>
+                <td>시간 간격</td>
+                <td>dt</td>
+                <td>크게 잡으면 오일러 오차가 누적되어 궤도가 발산하거나 수축한다.</td>
+              </tr>
+              <tr>
+                <td>위치·속도</td>
+                <td>position, velocity</td>
+                <td>초기 조건에 따라 원 궤도, 타원 궤도, 탈출 경향이 달라진다.</td>
+              </tr>
+              <tr>
+                <td>면적 속도</td>
+                <td>sweptArea / elapsedTime</td>
+                <td>같은 시간 동안 휩쓴 면적이 거의 일정하면 케플러 제2법칙이 재현된다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
