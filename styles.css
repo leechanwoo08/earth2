@@ -155,7 +155,7 @@ input[type="range"] {
 
 .segmented {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 7px;
@@ -166,6 +166,9 @@ input[type="range"] {
   border-color: transparent;
   background: transparent;
   color: var(--muted);
+  padding: 0 4px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .segmented button.active {

@@ -17,6 +17,7 @@ const stabilityMetric = document.querySelector("#stabilityMetric");
 const resetButton = document.querySelector("#resetButton");
 const pauseButton = document.querySelector("#pauseButton");
 const eulerButton = document.querySelector("#eulerButton");
+const symplecticButton = document.querySelector("#symplecticButton");
 const rk4Button = document.querySelector("#rk4Button");
 
 const MU = 4 * Math.PI * Math.PI;
@@ -105,6 +106,17 @@ function eulerStep(body, dt) {
   body.vy += a.ay * dt;
 }
 
+function symplecticEulerStep(body, dt) {
+  // 심플렉틱(반암시적) 오일러: 속도를 먼저 갱신하고 그 속도로 위치를 갱신한다.
+  // 전방 오일러와 순서만 다르지만 에너지를 장기적으로 보존한다.
+  const a = acceleration(body.x, body.y);
+
+  body.vx += a.ax * dt;
+  body.vy += a.ay * dt;
+  body.x += body.vx * dt;
+  body.y += body.vy * dt;
+}
+
 function derivatives(body) {
   const a = acceleration(body.x, body.y);
 
@@ -142,6 +154,8 @@ function integrate(dt) {
 
   if (state.method === "rk4") {
     rk4Step(state.body, dt);
+  } else if (state.method === "symplectic") {
+    symplecticEulerStep(state.body, dt);
   } else {
     eulerStep(state.body, dt);
   }
@@ -444,6 +458,7 @@ function animate(now) {
 function setMethod(method) {
   state.method = method;
   eulerButton.classList.toggle("active", method === "euler");
+  symplecticButton.classList.toggle("active", method === "symplectic");
   rk4Button.classList.toggle("active", method === "rk4");
   resetSimulation();
 }
@@ -470,6 +485,7 @@ pauseButton.addEventListener("click", () => {
 });
 
 eulerButton.addEventListener("click", () => setMethod("euler"));
+symplecticButton.addEventListener("click", () => setMethod("symplectic"));
 rk4Button.addEventListener("click", () => setMethod("rk4"));
 window.addEventListener("resize", resizeCanvas);
 
